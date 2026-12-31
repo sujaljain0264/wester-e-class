@@ -1,0 +1,71 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 0 0% 100%;
+  --foreground: 220 10% 10%;
+  --navy: 200 10% 25%;
+  --slate: 210 8% 35%;
+  --gold: 30 85% 55%;
+  --amber: 35 90% 55%;
+  --card: 0 0% 100%;
+  --card-foreground: 220 10% 10%;
+  --primary: 200 70% 45%;
+  --secondary: 210 8% 40%;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 220 10% 10%;
+    --navy: 200 10% 30%;
+    --slate: 210 8% 40%;
+    --gold: 30 85% 60%;
+    --amber: 35 90% 60%;
+    --primary: 200 70% 50%;
+    --secondary: 210 10% 45%;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: 0 0% 5%;
+    --foreground: 0 0% 90%;
+    --navy: 200 15% 35%;
+    --slate: 210 15% 45%;
+    --gold: 30 90% 65%;
+    --amber: 38 90% 65%;
+    --primary: 200 75% 55%;
+    --secondary: 210 15% 55%;
+  }
+}
+
+body {
+  color: hsl(var(--foreground));
+  background-color: hsl(var(--background));
+  font-family: var(--font-inter);
+}
+
+body {
+  overflow-x: hidden;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: hsl(var(--background));
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--primary));
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--gold));
+}

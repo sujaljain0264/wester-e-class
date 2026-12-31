@@ -1,0 +1,185 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SELLER
+  DEALER
+  ADMIN
+}
+
+enum SizeUnit {
+  SQFT
+  GAJ
+}
+
+enum PropertyStatus {
+  PENDING_VERIFICATION
+  VERIFIED
+  NEW_ASSIGNED
+  CLIENT_INTERESTED
+  VISIT_SCHEDULED
+  NEGOTIATION
+  SOLD
+  REJECTED
+}
+
+enum VerificationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum VideoCategory {
+  FRONT
+  BACKSIDE
+  PARKING
+  BEDROOM
+  KITCHEN
+  TOILET
+  GALLERY
+}
+
+enum FacilityType {
+  MEDICAL_STORE
+  HOSPITAL
+  PARKING
+  SCHOOL
+  MARKET
+  METRO
+  BUS_STOP
+  CUSTOM
+}
+
+enum AdBoostPackage {
+  NEARBY_3_PINCODES
+  WHOLE_CITY
+}
+
+model User {
+  id                String      @id @default(cuid())
+  name              String?
+  email             String?     @unique
+  phone             String?     @unique
+  role              Role
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  dealerProfile     DealerProfile?
+  sellerKYC         SellerKYC?
+  properties        Property[]
+}
+
+model DealerProfile {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  agencyName      String
+  assignedPincodes String[]
+  isVerified      Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user            User     @relation(fields: [userId], references: [id])
+}
+
+model Property {
+  id                 String           @id @default(cuid())
+  title              String
+  address            String
+  city               String
+  state              String
+  pincode            String
+  sizeValue          Float
+  sizeUnit           SizeUnit
+  price              Float
+  bedrooms           Int
+  bathrooms          Int
+  hasParking         Boolean
+  status             PropertyStatus   @default(PENDING_VERIFICATION)
+  kycVerified        Boolean          @default(false)
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  targetSaleDate     DateTime
+
+  sellerId           String
+  seller             User             @relation(fields: [sellerId], references: [id])
+
+  media              PropertyMedia[]
+  facilities         NearbyFacility[]
+  adBoosts           AdBoostOrder[]
+  buyerLeads         BuyerLead[]
+}
+
+model SellerKYC {
+  id                   String          @id @default(cuid())
+  panNumber            String
+  aadhaarNumber        String
+  panDocUrl            String?
+  aadhaarDocUrlFront   String?
+  aadhaarDocUrlBack    String?
+  declarationAccepted  Boolean
+  declarationTimestamp DateTime
+  verificationStatus   VerificationStatus @default(PENDING)
+  rejectedReason       String?
+  createdAt            DateTime        @default(now())
+  updatedAt            DateTime        @updatedAt
+
+  sellerId             String
+  seller               User            @relation(fields: [sellerId], references: [id])
+}
+
+model PropertyMedia {
+  id        String        @id @default(cuid())
+  category  VideoCategory
+  label     String?
+  videoUrl  String?
+  thumbnail String?
+  createdAt DateTime      @default(now())
+
+  propertyId String
+  property   Property    @relation(fields: [propertyId], references: [id])
+}
+
+model NearbyFacility {
+  id          String      @id @default(cuid())
+  type        FacilityType
+  name        String?
+  distance    Float
+
+  propertyId  String
+  property    Property  @relation(fields: [propertyId], references: [id])
+}
+
+model AdBoostOrder {
+  id              String        @id @default(cuid())
+  packageName     AdBoostPackage
+  amount          Float
+  paymentStatus   String        @default("PENDING")
+  active          Boolean       @default(false)
+  createdAt       DateTime      @default(now())
+
+  propertyId      String
+  property        Property      @relation(fields: [propertyId], references: [id])
+}
+
+model BuyerLead {
+  id              String      @id @default(cuid())
+  buyerName       String
+  buyerPhone      String
+  isVerifiedClient Boolean    @default(false)
+  status          String      @default("NEW")
+  notes           String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  propertyId      String
+  property        Property    @relation(fields: [propertyId], references: [id])
+
+  dealerId        String
+  dealer          User        @relation(fields: [dealerId], references: [id])
+}
